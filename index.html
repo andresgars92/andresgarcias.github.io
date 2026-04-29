@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="AGS"/>
+<meta name="theme-color" content="#2d6a4f"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AGS · Andrés García Soriano</title>
+<meta name="description" content="Sistema personal de transformación Top 1% — AGS 2026"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#1e2023;--bg2:#252829;--bg3:#2c3030;--bg4:#333838;--bg5:#3a3f3f;
+  --p:#2d6a4f;--p2:#40916c;--p3:#1b4332;--pg:rgba(45,106,79,.13);
+  --g:#3a9e5f;--g2:#2d7a44;--a:#f59e0b;--r:#ef4444;--b:#38bdf8;--pi:#f472b6;
+  --t:#e8ede8;--t2:#9aab9a;--t3:#5a6b5a;--t4:#2e3a2e;
+  --bd:rgba(45,106,79,.28);--bd2:rgba(255,255,255,.06);
+  --sg:'Space Grotesk',sans-serif;--mo:'Space Mono',monospace;
+  --r8:8px;--r12:12px;--r16:16px;--r20:20px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font-family:var(--sg);min-height:100vh;max-width:960px;margin:0 auto;padding:0 1rem 4rem}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--p3);border-radius:2px}
+
+/* ── TOP HEADER ── */
+.hdr{padding:2rem 0 1.5rem;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.hdr-left{}
+.hdr-tag{font-family:var(--mo);font-size:.58rem;letter-spacing:.2em;color:var(--p2);text-transform:uppercase;margin-bottom:.35rem}
+.hdr-name{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;line-height:1}
+.hdr-sub{font-size:.8rem;color:var(--t2);margin-top:.3rem}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:.4rem}
+.score-big{font-family:var(--mo);font-size:2.25rem;font-weight:700;color:var(--p2);line-height:1}
+.score-label{font-family:var(--mo);font-size:.55rem;letter-spacing:.15em;color:var(--t3);text-transform:uppercase}
+.level-tag{font-family:var(--mo);font-size:.6rem;padding:.25rem .7rem;border-radius:20px;background:var(--pg);border:1px solid var(--bd);color:var(--p2)}
+
+/* ── CHIPS ── */
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.chip{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .75rem;border-radius:20px;font-family:var(--mo);font-size:.58rem;border:1px solid;cursor:default}
+.chip-p{background:var(--pg);border-color:var(--bd);color:var(--p2)}
+.chip-g{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.2);color:var(--g)}
+.chip-a{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.2);color:var(--a)}
+.chip-r{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2);color:var(--r)}
+
+/* ── HEATMAP ── */
+.heat-section{margin-bottom:2rem}
+.heat-title{font-family:var(--mo);font-size:.6rem;letter-spacing:.15em;color:var(--t3);text-transform:uppercase;margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between}
+.heat-legend{display:flex;align-items:center;gap:.3rem;font-size:.55rem;color:var(--t3)}
+.heat-dot{width:10px;height:10px;border-radius:2px}
+.heat-grid{display:flex;gap:3px;overflow-x:auto;padding-bottom:.25rem}
+.heat-week-col{display:flex;flex-direction:column;gap:3px}
+.heat-cell{width:13px;height:13px;border-radius:2px;cursor:pointer;transition:transform .1s;flex-shrink:0}
+.heat-cell:hover{transform:scale(1.3)}
+.heat-months{display:flex;gap:0;margin-bottom:.3rem;padding-left:0}
+.heat-month-lbl{font-family:var(--mo);font-size:.5rem;color:var(--t3);flex-shrink:0}
+.heat-days{display:flex;flex-direction:column;gap:3px;margin-right:3px;padding-top:1.2rem}
+.heat-day-lbl{font-family:var(--mo);font-size:.5rem;color:var(--t3);height:13px;display:flex;align-items:center;line-height:1}
+.heat-wrap{display:flex;gap:0}
+.heat-tooltip{position:fixed;background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r8);padding:.5rem .75rem;font-family:var(--mo);font-size:.6rem;color:var(--t);pointer-events:none;z-index:100;opacity:0;transition:opacity .15s;white-space:nowrap}
+
+/* ── SECTION DIVIDER ── */
+.sdiv{display:flex;align-items:center;gap:.75rem;margin:1.5rem 0 1rem}
+.sdiv-label{font-family:var(--mo);font-size:.6rem;letter-spacing:.15em;color:var(--t3);text-transform:uppercase;white-space:nowrap}
+.sdiv-line{flex:1;height:1px;background:var(--bd2)}
+.sdiv-count{font-family:var(--mo);font-size:.58rem;color:var(--t3)}
+
+/* ── PILLAR CARD ── */
+.pilar{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r16);overflow:hidden;margin-bottom:.5rem;transition:border-color .2s}
+.pilar:hover{border-color:var(--bd)}
+.pilar-head{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:.75rem;padding:1rem 1.25rem;cursor:pointer;user-select:none}
+.pilar-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.pilar-info{min-width:0}
+.pilar-name{font-size:.88rem;font-weight:600;line-height:1.2}
+.pilar-meta{font-size:.72rem;color:var(--t2);margin-top:.15rem}
+.pilar-score{font-family:var(--mo);font-size:1rem;font-weight:700;text-align:right;white-space:nowrap}
+.pilar-score span{font-size:.55rem;color:var(--t3)}
+.pilar-chevron{color:var(--t3);font-size:.75rem;transition:transform .25s;flex-shrink:0}
+.pilar.open .pilar-chevron{transform:rotate(90deg)}
+.pilar-prog{padding:0 1.25rem .75rem}
+.prog-bar{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width .5s ease}
+
+/* ── PILAR BODY ── */
+.pilar-body{display:none;border-top:1px solid var(--bd2)}
+.pilar.open .pilar-body{display:block}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:.25rem;padding:.75rem 1.25rem .5rem;overflow-x:auto}
+.tab{padding:.35rem .9rem;border-radius:var(--r8);border:none;background:transparent;color:var(--t2);font-family:var(--mo);font-size:.58rem;letter-spacing:.06em;cursor:pointer;text-transform:uppercase;transition:all .15s;white-space:nowrap}
+.tab.on{background:var(--p);color:#fff}
+.tab:not(.on):hover{background:var(--bg4);color:var(--t)}
+
+/* ── TASK LIST ── */
+.task-section{padding:.25rem 1.25rem 1.25rem}
+.task-group-label{font-family:var(--mo);font-size:.55rem;letter-spacing:.15em;color:var(--t3);text-transform:uppercase;margin:.75rem 0 .35rem;padding-left:.5rem}
+.task{display:flex;align-items:flex-start;gap:.65rem;padding:.6rem .65rem;border-radius:var(--r8);cursor:pointer;transition:background .15s;user-select:none}
+.task:hover{background:var(--bg3)}
+.task.done .task-name{color:var(--t3);text-decoration:line-through;text-decoration-color:var(--t4)}
+.tchk{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--t4);display:flex;align-items:center;justify-content:center;font-size:.6rem;flex-shrink:0;margin-top:1px;transition:all .2s}
+.task.done .tchk{background:var(--p);border-color:var(--p);color:#fff}
+.task-info{flex:1}
+.task-name{font-size:.82rem;line-height:1.4}
+.task-tags{display:flex;align-items:center;gap:.3rem;margin-top:.2rem;flex-wrap:wrap}
+.ttag{font-family:var(--mo);font-size:.5rem;padding:.1rem .4rem;border-radius:4px;background:var(--bg4);color:var(--t3)}
+.tphase{font-family:var(--mo);font-size:.5rem;padding:.1rem .4rem;border-radius:4px}
+
+/* ── OBJECTIVE SLIDER ── */
+.obj-item{padding:.65rem .65rem;margin-bottom:.35rem;background:var(--bg3);border-radius:var(--r8)}
+.obj-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem}
+.obj-name{font-size:.8rem;font-weight:400}
+.obj-pct{font-family:var(--mo);font-size:.75rem;font-weight:700}
+.obj-sl{width:100%;accent-color:var(--p);cursor:pointer;height:3px;border-radius:2px}
+.obj-track{height:3px;background:var(--bg4);border-radius:2px;margin-top:.4rem;overflow:hidden}
+.obj-fill{height:100%;border-radius:2px;transition:width .4s}
+
+/* ── DAILY CHECK-IN STRIP ── */
+.daily-strip{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r16);padding:1.25rem;margin-bottom:1.5rem}
+.ds-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.ds-title{font-size:.88rem;font-weight:600}
+.ds-count{font-family:var(--mo);font-size:.75rem;font-weight:700;color:var(--p2)}
+.ds-prog{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-bottom:1rem}
+.ds-prog-fill{height:100%;border-radius:2px;background:var(--p);transition:width .4s}
+.habit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.35rem}
+.habit{display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;border-radius:var(--r8);cursor:pointer;background:var(--bg3);transition:all .15s;user-select:none;border:1px solid transparent}
+.habit:hover{border-color:var(--bd2)}
+.habit.done{background:var(--pg);border-color:var(--bd)}
+.habit.done .hname{color:var(--t2)}
+.hchk{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--t4);display:flex;align-items:center;justify-content:center;font-size:.6rem;flex-shrink:0;transition:all .2s}
+.habit.done .hchk{background:var(--p);border-color:var(--p);color:#fff}
+.hname{font-size:.8rem;flex:1;line-height:1.3}
+.hdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ── WEEK STRIP ── */
+.week-strip{display:flex;gap:.3rem;margin-bottom:1.5rem}
+.wday{flex:1;background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r8);padding:.6rem .25rem;text-align:center;cursor:default}
+.wday.today{border-color:var(--p);background:var(--pg)}
+.wd-label{font-family:var(--mo);font-size:.52rem;color:var(--t3);margin-bottom:.3rem}
+.wd-score{font-family:var(--mo);font-size:.8rem;font-weight:700}
+.wd-bar{height:3px;background:var(--bg4);border-radius:2px;margin-top:.3rem;overflow:hidden}
+.wd-bar-fill{height:100%;border-radius:2px;transition:width .4s}
+
+/* ── WEEKLY REVIEW ── */
+.review-card{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r16);padding:1.25rem;margin-bottom:1rem}
+.rc-title{font-size:.88rem;font-weight:600;margin-bottom:1rem}
+.sl-row{display:grid;grid-template-columns:1.4rem 120px 1fr 2rem;align-items:center;gap:.65rem;padding:.45rem 0;border-bottom:1px solid var(--bd2)}
+.sl-row:last-child{border-bottom:none}
+.sl-icon{font-size:.85rem;text-align:center}
+.sl-name{font-size:.78rem;color:var(--t2)}
+.sl-inp{width:100%;accent-color:var(--p);cursor:pointer;height:3px}
+.sl-val{font-family:var(--mo);font-size:.78rem;font-weight:700;text-align:right}
+.form-field{margin-bottom:.75rem}
+.fl{font-family:var(--mo);font-size:.55rem;letter-spacing:.13em;color:var(--p2);text-transform:uppercase;margin-bottom:.35rem;display:block}
+.fi,.ft{background:var(--bg3);border:1px solid var(--bd2);border-radius:var(--r8);padding:.65rem .9rem;color:var(--t);font-family:var(--sg);font-size:.82rem;font-weight:300;outline:none;transition:border-color .2s;width:100%}
+.fi:focus,.ft:focus{border-color:var(--p)}
+.ft{resize:vertical;min-height:70px;line-height:1.6}
+
+/* ── BUTTONS ── */
+.btn{padding:.65rem 1.35rem;border-radius:var(--r8);border:none;cursor:pointer;font-family:var(--mo);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-p{background:var(--p);color:#fff}.btn-p:hover{background:var(--p2);transform:translateY(-1px)}
+.btn-o{background:transparent;border:1px solid var(--bd);color:var(--t2)}.btn-o:hover{border-color:var(--p);color:var(--p2)}
+.btn-sm{padding:.4rem .9rem;font-size:.55rem}
+.brow{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+
+/* ── AI COACH ── */
+.ai-card{background:linear-gradient(135deg,rgba(124,109,255,.08),rgba(74,63,204,.04));border:1px solid var(--bd);border-radius:var(--r16);padding:1.25rem;margin-bottom:1rem}
+.ai-hd{display:flex;align-items:center;gap:.65rem;margin-bottom:.75rem}
+.ai-av{width:32px;height:32px;border-radius:50%;background:var(--p);display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+.ai-nm{font-size:.83rem;font-weight:600}
+.ai-tg{font-family:var(--mo);font-size:.52rem;color:var(--p2)}
+.ai-out{font-size:.82rem;color:var(--t2);line-height:1.75;min-height:48px}
+.ai-out.loading{color:var(--t3)}
+.pulse{display:inline-flex;gap:3px;align-items:center}
+.pulse span{width:4px;height:4px;border-radius:50%;background:var(--p);animation:pu 1.2s infinite}
+.pulse span:nth-child(2){animation-delay:.2s}.pulse span:nth-child(3){animation-delay:.4s}
+@keyframes pu{0%,100%{opacity:.2}50%{opacity:1}}
+
+/* ── NAV TABS (bottom mobile style) ── */
+.nav-bar{display:flex;gap:.25rem;margin-bottom:1.5rem;background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r12);padding:.3rem}
+.nav-btn{flex:1;padding:.55rem .5rem;border-radius:var(--r8);border:none;background:transparent;color:var(--t2);font-family:var(--mo);font-size:.55rem;letter-spacing:.06em;cursor:pointer;text-transform:uppercase;transition:all .2s;text-align:center;white-space:nowrap}
+.nav-btn.on{background:var(--p);color:#fff}
+.nav-btn:not(.on):hover{background:var(--bg3);color:var(--t)}
+
+/* ── VIEWS ── */
+.view{display:none}.view.active{display:block;animation:fi .25s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HISTORY ── */
+.hw{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r12);padding:1.25rem;margin-bottom:.5rem;transition:border-color .2s}
+.hw:hover{border-color:var(--bd)}
+.hw-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.75rem}
+.hw-wk{font-size:.85rem;font-weight:600}.hw-dt{font-family:var(--mo);font-size:.55rem;color:var(--t3)}
+.hw-sc{font-family:var(--mo);font-size:1.5rem;font-weight:700}
+.hw-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem}
+.hwc{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.hwbg{width:100%;height:40px;background:var(--bg4);border-radius:4px;overflow:hidden;display:flex;align-items:flex-end}
+.hwbf{width:100%;border-radius:4px;transition:height .5s}
+.hwbl{font-size:.55rem;color:var(--t3);text-align:center}
+.hw-note{font-size:.77rem;color:var(--t2);line-height:1.5;border-top:1px solid var(--bd2);padding-top:.65rem;margin-top:.65rem}
+
+/* ── METAS ── */
+.meta{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r12);padding:1.25rem;margin-bottom:.5rem;transition:border-color .2s;display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:start}
+.meta:hover{border-color:var(--bd)}
+.meta-icon{font-size:1.25rem;margin-bottom:.4rem;display:block}
+.meta-title{font-size:.85rem;font-weight:500;line-height:1.35;margin-bottom:.4rem}
+.meta-tags{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.6rem}
+.meta-right{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem}
+.meta-pct{font-family:var(--mo);font-size:1.25rem;font-weight:700}
+.meta-sbtn{font-family:var(--mo);font-size:.52rem;padding:.2rem .6rem;border-radius:20px;cursor:pointer;border:none;transition:all .2s}
+.sp{background:rgba(245,158,11,.1);color:var(--a);border:1px solid rgba(245,158,11,.2)}
+.sa{background:var(--pg);color:var(--p2);border:1px solid var(--bd)}
+.sd{background:rgba(34,197,94,.1);color:var(--g);border:1px solid rgba(34,197,94,.2)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.25rem;right:1.25rem;background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r12);padding:.75rem 1.1rem;font-family:var(--mo);font-size:.62rem;color:var(--t);opacity:0;transform:translateY(6px);transition:all .3s;z-index:9999;pointer-events:none;backdrop-filter:blur(10px);max-width:280px}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:3rem 1rem;color:var(--t3);font-family:var(--mo);font-size:.7rem;line-height:2}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .habit-grid{grid-template-columns:1fr}
+  .g2{grid-template-columns:1fr}
+  .hdr{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ HEADER ════ -->
+
+<!-- PWA Install Banner -->
+<div id="installBanner" style="display:none;background:rgba(45,106,79,.12);border:1px solid rgba(45,106,79,.3);border-radius:12px;padding:.85rem 1rem;margin-bottom:.75rem;align-items:center;justify-content:space-between;gap:.75rem">
+  <div style="font-size:.77rem;color:var(--t2);line-height:1.4">
+    <strong style="color:var(--p2);display:block;margin-bottom:.1rem">📲 Instalar en tu dispositivo</strong>
+    iOS: toca Compartir → "Añadir a inicio". Android: menú → "Instalar app".
+  </div>
+  <button onclick="document.getElementById('installBanner').style.display='none';localStorage.setItem('ags_ib','1')" style="background:transparent;border:none;color:var(--t3);cursor:pointer;font-size:.9rem;flex-shrink:0">✕</button>
+</div>
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-tag">Sistema AGS · Top 1% · 2026</div>
+    <div class="hdr-name">Andrés García Soriano</div>
+    <div class="hdr-sub">Transformación integral · Mayo → Agosto 2026</div>
+  </div>
+  <div class="hdr-right">
+    <div class="score-big" id="scoreBig">0</div>
+    <div class="score-label">AGS Score</div>
+    <div class="level-tag" id="levelTag">Iniciando</div>
+  </div>
+</div>
+
+<!-- chips -->
+<div class="chips">
+  <span class="chip chip-p">S<span id="chipWeek">01</span> · <span id="chipPhase">Mayo</span></span>
+  <span class="chip chip-g">🔥 <span id="chipStreak">0</span> días de racha</span>
+  <span class="chip chip-a" id="chipDate"></span>
+</div>
+
+<!-- ════ NAV ════ -->
+<div class="nav-bar">
+  <button class="nav-btn on" onclick="nav('hoy',this)">Hoy</button>
+  <button class="nav-btn" onclick="nav('pilares',this)">Pilares</button>
+  <button class="nav-btn" onclick="nav('semana',this)">Semana</button>
+  <button class="nav-btn" onclick="nav('metas',this)">Metas</button>
+  <button class="nav-btn" onclick="nav('historial',this)">Historial</button>
+  <button class="nav-btn" onclick="nav('coach',this)">IA Coach</button>
+</div>
+
+<!-- ════════════════════════════════════
+     VIEW: HOY
+════════════════════════════════════ -->
+<div class="view active" id="view-hoy">
+
+  <!-- Semana strip -->
+  <div class="week-strip" id="weekStrip"></div>
+
+  <!-- Daily check-in -->
+  <div class="daily-strip">
+    <div class="ds-header">
+      <div class="ds-title">Check-in · <span id="ciDateHoy" style="font-weight:300;color:var(--t2)"></span></div>
+      <div class="ds-count" id="doneCount">0/10</div>
+    </div>
+    <div class="ds-prog"><div class="ds-prog-fill" id="dsPBar" style="width:0%"></div></div>
+    <div class="habit-grid" id="habitGrid"></div>
+    <div class="brow">
+      <button class="btn btn-p btn-sm" onclick="saveCI()">✓ Guardar día</button>
+      <button class="btn btn-o btn-sm" onclick="resetCI()">Limpiar</button>
+    </div>
+  </div>
+
+  <!-- Heatmap -->
+  <div class="heat-section">
+    <div class="heat-title">
+      <span>Actividad del año</span>
+      <span class="heat-legend">
+        <span style="color:var(--t3)">Menos</span>
+        <span class="heat-dot" style="background:var(--bg4)"></span>
+        <span class="heat-dot" style="background:rgba(124,109,255,.3)"></span>
+        <span class="heat-dot" style="background:rgba(124,109,255,.55)"></span>
+        <span class="heat-dot" style="background:var(--p)"></span>
+        <span class="heat-dot" style="background:var(--p2)"></span>
+        <span style="color:var(--t3)">Más</span>
+      </span>
+    </div>
+    <div id="heatmap"></div>
+  </div>
+
+  <!-- AI snapshot -->
+  <div class="ai-card">
+    <div class="ai-hd">
+      <div class="ai-av">🤖</div>
+      <div><div class="ai-nm">AGS Coach</div><div class="ai-tg">Claude Sonnet · análisis rápido</div></div>
+      <button class="btn btn-o btn-sm" style="margin-left:auto" onclick="nav('coach',document.querySelectorAll('.nav-btn')[5])">Ver completo</button>
+    </div>
+    <div class="ai-out" id="snapMsg">Completa tu primer check-in para recibir tu análisis personalizado.</div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════
+     VIEW: PILARES
+════════════════════════════════════ -->
+<div class="view" id="view-pilares">
+  <div class="sdiv"><span class="sdiv-label">6 Pilares AGS</span><span class="sdiv-line"></span><span class="sdiv-count" id="pilTaskCount"></span></div>
+  <div id="pilaresWrap"></div>
+</div>
+
+<!-- ════════════════════════════════════
+     VIEW: SEMANA
+════════════════════════════════════ -->
+<div class="view" id="view-semana">
+  <div class="review-card">
+    <div class="rc-title">Semana <span id="rsWN"></span> · Califica cada pilar (0–10)</div>
+    <div id="rsSliders"></div>
+  </div>
+  <div class="review-card">
+    <div class="rc-title">Reflexión de la semana</div>
+    <div class="form-field"><label class="fl">🏆 Mayor logro</label><input class="fi" id="rsLogro" placeholder="¿De qué te sientes más orgulloso?"/></div>
+    <div class="form-field"><label class="fl">🔧 Qué mejorar</label><input class="fi" id="rsMejora" placeholder="¿Qué falló o puedes mejorar?"/></div>
+    <div class="form-field"><label class="fl">🎯 Intención próxima semana</label><textarea class="ft" id="rsInt" placeholder="¿En qué te enfocarás?"></textarea></div>
+    <div class="form-field">
+      <label class="fl">⚡ Energía general (1–10)</label>
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <input type="range" min="1" max="10" value="5" class="sl-inp" id="rsE" oninput="document.getElementById('rsEV').textContent=this.value" style="flex:1"/>
+        <span style="font-family:var(--mo);font-weight:700;color:var(--p2);width:18px" id="rsEV">5</span>
+      </div>
+    </div>
+    <div class="brow"><button class="btn btn-p" onclick="saveRS()">Cerrar semana →</button></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     VIEW: METAS
+════════════════════════════════════ -->
+<div class="view" id="view-metas">
+  <div class="sdiv"><span class="sdiv-label">Metas Grandes · Mayo–Agosto 2026</span><span class="sdiv-line"></span></div>
+  <div id="metasWrap"></div>
+</div>
+
+<!-- ════════════════════════════════════
+     VIEW: HISTORIAL
+════════════════════════════════════ -->
+<div class="view" id="view-historial">
+  <div class="sdiv"><span class="sdiv-label">Historial de semanas</span><span class="sdiv-line"></span></div>
+  <div id="histWrap"></div>
+</div>
+
+<!-- ════════════════════════════════════
+     VIEW: IA COACH
+════════════════════════════════════ -->
+<div class="view" id="view-coach">
+  <div class="ai-card" style="margin-bottom:1rem">
+    <div class="ai-hd">
+      <div class="ai-av">🤖</div>
+      <div><div class="ai-nm">AGS Coach · Claude Sonnet</div><div class="ai-tg">Análisis basado en tus datos reales</div></div>
+    </div>
+    <div class="ai-out" id="coachOut">Selecciona una opción para comenzar.</div>
+  </div>
+  <div class="brow" style="margin-bottom:1rem">
+    <button class="btn btn-p btn-sm" onclick="askAI('weekly')">🔍 Analizar semana</button>
+    <button class="btn btn-o btn-sm" onclick="askAI('focus')">🎯 ¿En qué enfocarme?</button>
+    <button class="btn btn-o btn-sm" onclick="askAI('motive')">⚡ Motivación</button>
+  </div>
+  <div class="review-card">
+    <div class="rc-title" style="margin-bottom:.75rem">Pregunta libre</div>
+    <textarea class="ft" id="coachQ" placeholder="Ej: ¿Cómo conseguir trabajo remoto USD esta semana? ¿Qué hacer con SolarQ?" style="min-height:80px"></textarea>
+    <div class="brow"><button class="btn btn-p btn-sm" onclick="askAI('custom')">Enviar →</button></div>
+  </div>
+  <div class="review-card">
+    <div class="rc-title" style="margin-bottom:.75rem">Tu resumen AGS</div>
+    <div id="coachSummary" style="font-size:.8rem;color:var(--t2);line-height:1.75"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="heat-tooltip" id="tooltip"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// ── DATA DEFINITIONS
+// ══════════════════════════════════════════════
+const PILARES = [
+  {
+    id:'mente',name:'Mente & Cuerpo',icon:'🧠',color:'#22c55e',
+    desc:'Salud física, mental y espiritual',
+    tasks:{
+      habitos:[
+        {id:'h-med',name:'Meditación 5 min',freq:'Diario'},
+        {id:'h-jrn',name:'Journaling + manifestación',freq:'Diario'},
+        {id:'h-eje',name:'Ejercicio del día',freq:'6x/sem'},
+        {id:'h-fas',name:'Fasting 16–18h completado',freq:'Diario'},
+        {id:'h-sue',name:'Sueño 7–8h · hora fija',freq:'Diario'},
+      ],
+      tareas:[
+        {id:'t-col',name:'Comprar colchón nuevo',phase:'Mayo'},
+        {id:'t-rut',name:'Establecer rutina matutina fija (hora exacta)',phase:'Mayo'},
+        {id:'t-pes',name:'Check semanal de peso y composición corporal',phase:'Semanal'},
+        {id:'t-ter1',name:'Agendar primera sesión con psicólogo/terapeuta',phase:'Mayo'},
+        {id:'t-ter2',name:'Terapia semanal · sesión constante',phase:'Junio+'},
+        {id:'t-ter3',name:'Definir objetivo terapéutico principal',phase:'Mayo'},
+        {id:'t-gra',name:'Grasa corporal -4% (primer hito)',phase:'Junio'},
+        {id:'t-mis',name:'Misa dominical',phase:'Semanal'},
+      ],
+      objetivos:[
+        {id:'o-ene',label:'Energía diaria 8+/10 sostenida',val:0},
+        {id:'o-fis',label:'Transformación física visible (-8% grasa)',val:0},
+        {id:'o-men',label:'Salud mental y paz interior',val:0},
+      ]
+    }
+  },
+  {
+    id:'solarq',name:'SolarQ · Negocio',icon:'⚡',color:'#f59e0b',
+    desc:'Marca premium de energía solar en México',
+    tasks:{
+      habitos:[
+        {id:'h-sql',name:'1 acción concreta en SolarQ',freq:'Diario'},
+        {id:'h-cnt',name:'Crear o programar contenido de marca',freq:'Diario'},
+      ],
+      tareas:[
+        {id:'t-pv',name:'Definir propuesta de valor premium de SolarQ',phase:'Mayo'},
+        {id:'t-id',name:'Identidad visual premium terminada',phase:'Mayo'},
+        {id:'t-p5',name:'Prospectar 5 leads nuevos esta semana',phase:'Semanal'},
+        {id:'t-q1',name:'Primer proyecto cerrado como marca premium',phase:'Junio'},
+        {id:'t-ce',name:'Publicar caso de éxito documentado',phase:'Junio'},
+        {id:'t-pip',name:'Pipeline de 10+ proyectos activos',phase:'Julio'},
+        {id:'t-eq',name:'Equipo comercial formado y activo',phase:'Julio'},
+        {id:'t-mxbr',name:'Marca reconocida en CDMX',phase:'Agosto'},
+      ],
+      objetivos:[
+        {id:'o-br',label:'Brand premium establecida y reconocida',val:0},
+        {id:'o-pip2',label:'Pipeline 10+ proyectos activos',val:0},
+        {id:'o-fac',label:'Facturación mensual objetivo alcanzada',val:0},
+      ]
+    }
+  },
+  {
+    id:'carrera',name:'Carrera & Ingresos',icon:'💻',color:'#38bdf8',
+    desc:'Trabajo remoto +$8,000 USD/mes',
+    tasks:{
+      habitos:[
+        {id:'h-en',name:'Práctica de inglés 30 min',freq:'Diario'},
+        {id:'h-apl',name:'Revisar 3 ofertas de trabajo USD',freq:'Diario'},
+        {id:'h-net',name:'Interactuar con 3 referentes internacionales',freq:'Diario'},
+      ],
+      tareas:[
+        {id:'t-gh',name:'GitHub AGS publicado y activo',phase:'Mayo'},
+        {id:'t-cv',name:'CV en inglés + LinkedIn optimizado internacional',phase:'Mayo'},
+        {id:'t-pit',name:'Pitch personal de 60 seg en inglés',phase:'Mayo'},
+        {id:'t-ap5',name:'Aplicar a 5 posiciones remotas USD/semana',phase:'Semanal'},
+        {id:'t-ent1',name:'Primera entrevista en USD conseguida',phase:'Junio'},
+        {id:'t-cert',name:'Certificación o curso completado',phase:'Julio'},
+        {id:'t-ofe',name:'Oferta $8K+ USD/mes firmada',phase:'Agosto'},
+      ],
+      objetivos:[
+        {id:'o-gh2',label:'Portafolio GitHub activo y visible',val:0},
+        {id:'o-eng',label:'Inglés conversacional fluido',val:0},
+        {id:'o-usd',label:'Trabajo remoto $8K+ USD/mes activo',val:0},
+      ]
+    }
+  },
+  {
+    id:'crecimiento',name:'Crecimiento Personal',icon:'📚',color:'#a78bfa',
+    desc:'Aprendizaje constante · libros · habilidades',
+    tasks:{
+      habitos:[
+        {id:'h-lee',name:'Leer 30 min (libro en turno)',freq:'Diario'},
+        {id:'h-pod',name:'Podcast o audio en inglés (commute)',freq:'Diario'},
+        {id:'h-not',name:'Tomar 1 nota aplicable del día',freq:'Diario'},
+      ],
+      tareas:[
+        {id:'t-lib1',name:'Terminar libros #1 y #2',phase:'Mayo'},
+        {id:'t-lib3',name:'Terminar libros #3 y #4',phase:'Junio'},
+        {id:'t-lib5',name:'Terminar libros #5 y #6',phase:'Julio'},
+        {id:'t-lib7',name:'Terminar libros #7 y #8',phase:'Agosto'},
+        {id:'t-cur',name:'Completar curso activo (1h/sem mínimo)',phase:'Mensual'},
+        {id:'t-res',name:'Resumir cada libro en 1 página',phase:'Por libro'},
+        {id:'t-apl2',name:'Aplicar 1 idea del libro activo esta semana',phase:'Semanal'},
+      ],
+      objetivos:[
+        {id:'o-lib8',label:'8 libros leídos y resumidos (2/mes)',val:0},
+        {id:'o-hab',label:'Nueva habilidad documentada',val:0},
+        {id:'o-idiom',label:'Inglés fluido conversacional',val:0},
+      ]
+    }
+  },
+  {
+    id:'relaciones',name:'Relaciones & Fe',icon:'🤝',color:'#f472b6',
+    desc:'Familia · red profesional · conexión espiritual',
+    tasks:{
+      habitos:[
+        {id:'h-mis',name:'Gratitud / oración / fe',freq:'Diario'},
+        {id:'h-rel',name:'Mensaje a 1 persona de mi red',freq:'Diario'},
+      ],
+      tareas:[
+        {id:'t-fam',name:'Llamada semanal con familiar cercano',phase:'Semanal'},
+        {id:'t-mis2',name:'Misa dominical',phase:'Semanal'},
+        {id:'t-ment',name:'Identificar 3 mentores potenciales',phase:'Mayo'},
+        {id:'t-ment2',name:'Primera reunión con mentor confirmada',phase:'Junio'},
+        {id:'t-red',name:'Red internacional de 50+ contactos',phase:'Julio'},
+        {id:'t-gen',name:'Acto de generosidad o servicio semanal',phase:'Semanal'},
+        {id:'t-viaje',name:'Viaje de recompensa planeado y reservado',phase:'Agosto'},
+      ],
+      objetivos:[
+        {id:'o-fam2',label:'Relaciones familiares fortalecidas',val:0},
+        {id:'o-red2',label:'Red profesional internacional activa',val:0},
+        {id:'o-ment2',label:'Mentor encontrado y activo',val:0},
+      ]
+    }
+  },
+  {
+    id:'finanzas',name:'Finanzas',icon:'💰',color:'#ef4444',
+    desc:'Ahorro · inversión · coche · libertad financiera',
+    tasks:{
+      habitos:[
+        {id:'h-fin',name:'Registrar gastos del día',freq:'Diario'},
+        {id:'h-sal',name:'Revisar saldo y runway',freq:'Diario'},
+      ],
+      tareas:[
+        {id:'t-run',name:'Calcular runway financiero actual',phase:'Mayo'},
+        {id:'t-pct',name:'Definir % de ahorro y automatizarlo',phase:'Mayo'},
+        {id:'t-deu',name:'Mapa completo de deudas y plan de pago',phase:'Mayo'},
+        {id:'t-aho1',name:'Primer mes de ahorro completado',phase:'Junio'},
+        {id:'t-coc',name:'Plan de compra de coche estructurado',phase:'Junio'},
+        {id:'t-inv',name:'Primer instrumento de inversión activo (CETES/ETF)',phase:'Julio'},
+        {id:'t-coc2',name:'Coche propio comprado',phase:'Agosto'},
+        {id:'t-fon',name:'Fondo de emergencia: 3 meses de gastos',phase:'Agosto'},
+      ],
+      objetivos:[
+        {id:'o-aho',label:'Fondo de emergencia 3 meses',val:0},
+        {id:'o-coc2',label:'Coche propio comprado',val:0},
+        {id:'o-deu2',label:'Cero deudas de consumo',val:0},
+      ]
+    }
+  }
+];
+
+const ALL_HABITS = PILARES.flatMap(p=>p.tasks.habitos.map(h=>({...h,pilar:p.id,pilarName:p.name,color:p.color})));
+
+const METAS = [
+  {id:'m1',icon:'💻',title:'Trabajo remoto activo +$8,000 USD/mes',phase:'Mayo–Agosto',cat:'carrera'},
+  {id:'m2',icon:'⚡',title:'SolarQ como marca premium reconocida en CDMX',phase:'Mayo–Julio',cat:'solarq'},
+  {id:'m3',icon:'🚗',title:'Comprar coche propio',phase:'Julio–Agosto',cat:'finanzas'},
+  {id:'m4',icon:'💰',title:'Fondo de emergencia: 3 meses de gastos',phase:'Agosto',cat:'finanzas'},
+  {id:'m5',icon:'🔥',title:'Transformación física: -8% grasa corporal',phase:'Mayo–Agosto',cat:'mente'},
+  {id:'m6',icon:'🧠',title:'Proceso terapéutico activo y constante',phase:'Mayo+',cat:'mente'},
+  {id:'m7',icon:'📚',title:'8 libros leídos y resumidos',phase:'Mayo–Agosto',cat:'crecimiento'},
+  {id:'m8',icon:'🛏',title:'Colchón nuevo comprado',phase:'Mayo',cat:'mente'},
+  {id:'m9',icon:'✈️',title:'Primer viaje como recompensa del logro',phase:'Agosto',cat:'relaciones'},
+];
+
+const LEVELS=[{min:0,l:'Iniciando'},{min:15,l:'Despertando'},{min:30,l:'En Movimiento'},{min:50,l:'Top 20%'},{min:65,l:'Top 10%'},{min:80,l:'Top 5%'},{min:93,l:'TOP 1% — AGS'}];
+const PHASES=[{m:'Mayo',t:'Cimientos'},{m:'Junio',t:'Impulso'},{m:'Julio',t:'Aceleración'},{m:'Agosto',t:'Cosecha'}];
+const PH_COL={Mayo:'#22c55e',Junio:'#a78bfa',Julio:'#f59e0b',Agosto:'#ef4444','Semanal':'#38bdf8','Mensual':'#f472b6','Por libro':'#f472b6','Junio+':'#a78bfa'};
+
+// ══════════════════════════════════════════════
+// ── STATE
+// ══════════════════════════════════════════════
+let S = JSON.parse(localStorage.getItem('ags5')||'null') || {
+  habits:{},   // {date:{hid:bool}}
+  daily:{},    // {date:{note,energia}}
+  tasks:{},    // {taskId:bool}
+  objs:{},     // {objId:0-100}
+  weekly:[],   // [{week,date,scores,logro,mejora,intencion,energia}]
+  mProg:{},    // {metaId:0-100}
+  mStat:{},    // {metaId:pending|active|done}
+  streak:0,
+};
+const save=()=>localStorage.setItem('ags5',JSON.stringify(S));
+
+// ══════════════════════════════════════════════
+// ── UTILS
+// ══════════════════════════════════════════════
+const today=()=>new Date().toISOString().split('T')[0];
+const fmt=(d)=>new Date(d+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+const weekNum=()=>{const s=new Date(2026,4,4);return Math.max(1,Math.min(17,Math.ceil((Date.now()-s)/(7*864e5))+1))};
+const curPhase=()=>({4:'Mayo',5:'Junio',6:'Julio',7:'Agosto'})[new Date().getMonth()]||'Mayo';
+const curTheme=()=>({Mayo:'Cimientos',Junio:'Impulso',Julio:'Aceleración',Agosto:'Cosecha'})[curPhase()];
+const calcScore=()=>{if(!S.weekly.length)return 0;const v=Object.values(S.weekly[S.weekly.length-1].scores);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10):0;};
+const getLevel=sc=>[...LEVELS].reverse().find(l=>sc>=l.min).l;
+const calcStreak=()=>{let n=0,d=new Date();while(true){const ds=d.toISOString().split('T')[0];if(Object.values(S.habits[ds]||{}).filter(Boolean).length<1)break;n++;d.setDate(d.getDate()-1);}S.streak=n;};
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+
+// ══════════════════════════════════════════════
+// ── NAVIGATION
+// ══════════════════════════════════════════════
+function nav(id,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('view-'+id).classList.add('active');
+  if(btn)btn.classList.add('on');
+  const fns={pilares:renderPilares,semana:renderRS,metas:renderMetas,historial:renderHist,coach:renderCoachSummary};
+  if(fns[id])fns[id]();
+}
+
+// ══════════════════════════════════════════════
+// ── GLOBAL UI
+// ══════════════════════════════════════════════
+function updateUI(){
+  calcStreak();
+  const sc=calcScore();
+  document.getElementById('scoreBig').textContent=sc;
+  document.getElementById('levelTag').textContent=getLevel(sc);
+  document.getElementById('chipWeek').textContent=String(weekNum()).padStart(2,'0');
+  document.getElementById('chipPhase').textContent=curPhase()+' · '+curTheme();
+  document.getElementById('chipStreak').textContent=S.streak;
+  document.getElementById('chipDate').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('ciDateHoy').textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  renderHabitGrid();
+  renderWeekStrip();
+}
+
+// ══════════════════════════════════════════════
+// ── HEATMAP (GitHub style)
+// ══════════════════════════════════════════════
+function renderHeatmap(){
+  const wrap=document.getElementById('heatmap');
+  // Build 52 weeks back from today
+  const now=new Date();
+  const end=new Date(now);
+  // align to Sunday
+  const dayOfWeek=end.getDay();
+  end.setDate(end.getDate()+(6-dayOfWeek));
+  const start=new Date(end);
+  start.setDate(start.getDate()-52*7+1);
+
+  // Month labels
+  const months=[];
+  let lastMonth=-1;
+  const weeks=[];
+  let cur=new Date(start);
+
+  for(let w=0;w<53;w++){
+    const weekCells=[];
+    for(let d=0;d<7;d++){
+      const ds=cur.toISOString().split('T')[0];
+      const h=S.habits[ds]||{};
+      const done=Object.values(h).filter(Boolean).length;
+      const total=ALL_HABITS.length;
+      const pct=done/total;
+      const col=done===0?'var(--bg4)':pct<.3?'rgba(45,106,79,.28)':pct<.6?'rgba(64,145,108,.55)':pct<.85?'var(--p3)':'var(--p3)';
+      const isToday=ds===today();
+      weekCells.push({ds,done,col,isToday});
+      if(cur.getMonth()!==lastMonth&&d===0){months.push({w,label:cur.toLocaleDateString('es-MX',{month:'short'})});lastMonth=cur.getMonth();}
+      cur.setDate(cur.getDate()+1);
+    }
+    weeks.push(weekCells);
+  }
+
+  // render
+  let html='<div style="display:flex;gap:0">';
+  // day labels
+  html+='<div style="display:flex;flex-direction:column;gap:3px;margin-right:4px;padding-top:20px">';
+  ['L','','M','','V','','D'].forEach(l=>html+=`<div class="heat-day-lbl">${l}</div>`);
+  html+='</div>';
+  // weeks column
+  html+='<div style="flex:1;overflow-x:auto"><div style="display:flex;gap:3px;position:relative">';
+  // month labels
+  html+='<div style="position:absolute;top:0;left:0;right:0;display:flex;gap:0;height:18px">';
+  weeks.forEach((_,wi)=>{
+    const ml=months.find(m=>m.w===wi);
+    html+=`<div style="width:16px;flex-shrink:0;font-family:var(--mo);font-size:.48rem;color:var(--t3)">${ml?ml.label:''}</div>`;
+  });
+  html+='</div>';
+  // cells
+  html+='<div style="display:flex;gap:3px;margin-top:20px">';
+  weeks.forEach(wk=>{
+    html+='<div style="display:flex;flex-direction:column;gap:3px">';
+    wk.forEach(cell=>{
+      html+=`<div class="heat-cell" style="background:${cell.col};${cell.isToday?'outline:2px solid var(--p2);outline-offset:1px':''}"
+        onmouseenter="showTip(event,'${cell.ds}',${cell.done})" onmouseleave="hideTip()"></div>`;
+    });
+    html+='</div>';
+  });
+  html+='</div></div></div></div>';
+  wrap.innerHTML=html;
+}
+function showTip(e,ds,done){
+  const t=document.getElementById('tooltip');
+  const dt=new Date(ds+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+  t.textContent=`${dt} · ${done}/${ALL_HABITS.length} hábitos`;
+  t.style.left=(e.clientX+12)+'px';t.style.top=(e.clientY-30)+'px';t.style.opacity='1';
+}
+function hideTip(){document.getElementById('tooltip').style.opacity='0';}
+
+// ══════════════════════════════════════════════
+// ── WEEK STRIP
+// ══════════════════════════════════════════════
+function renderWeekStrip(){
+  const now=new Date();
+  const dow=now.getDay();
+  const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  let html='';
+  for(let i=0;i<7;i++){
+    const d=new Date(now);
+    d.setDate(now.getDate()-dow+i);
+    const ds=d.toISOString().split('T')[0];
+    const h=S.habits[ds]||{};
+    const done=Object.values(h).filter(Boolean).length;
+    const pct=Math.round(done/ALL_HABITS.length*100);
+    const isToday=ds===today();
+    const col=done===ALL_HABITS.length?'var(--g)':done>=Math.floor(ALL_HABITS.length*.6)?'var(--a)':done>0?'var(--p3)':'var(--t3)';
+    html+=`<div class="wday${isToday?' today':''}">
+      <div class="wd-label">${days[i]}</div>
+      <div class="wd-score" style="color:${done>0?col:'var(--t4)'}">${done>0?pct+'%':'—'}</div>
+      <div class="wd-bar"><div class="wd-bar-fill" style="width:${pct}%;background:${col}"></div></div>
+    </div>`;
+  }
+  document.getElementById('weekStrip').innerHTML=html;
+}
+
+// ══════════════════════════════════════════════
+// ── HABIT GRID
+// ══════════════════════════════════════════════
+function renderHabitGrid(){
+  const h=S.habits[today()]||{};
+  const done=ALL_HABITS.filter(hb=>h[hb.id]).length;
+  document.getElementById('doneCount').textContent=done+'/'+ALL_HABITS.length;
+  document.getElementById('dsPBar').style.width=Math.round(done/ALL_HABITS.length*100)+'%';
+  document.getElementById('habitGrid').innerHTML=ALL_HABITS.map(hb=>`
+    <div class="habit${h[hb.id]?' done':''}" onclick="togH('${hb.id}')">
+      <div class="hchk">${h[hb.id]?'✓':''}</div>
+      <span class="hname">${hb.name}</span>
+      <span class="hdot" style="background:${hb.color}"></span>
+    </div>`).join('');
+}
+function togH(id){
+  if(!S.habits[today()])S.habits[today()]={};
+  S.habits[today()][id]=!S.habits[today()][id];
+  save();renderHabitGrid();renderWeekStrip();calcStreak();updateUI();
+}
+function saveCI(){
+  const note=document.getElementById('ciNote')?.value||'';
+  const energia=parseInt(document.getElementById('ciE')?.value||7);
+  if(!S.daily)S.daily={};
+  S.daily[today()]={note,energia};
+  calcStreak();save();updateUI();renderHeatmap();
+  toast('✓ Día guardado — ¡Así se construye el Top 1%!');
+}
+function resetCI(){S.habits[today()]={};if(!S.hNotes)S.hNotes={};S.hNotes[today()]={};if(!S.daily)S.daily={};S.daily[today()]={};save();renderHabitGrid();renderWeekStrip();updateUI();}
+
+// ══════════════════════════════════════════════
+// ── PILARES
+// ══════════════════════════════════════════════
+function renderPilares(){
+  // count total tasks done
+  let totalDone=0,totalAll=0;
+  PILARES.forEach(p=>{[...p.tasks.tareas].forEach(t=>{if(S.tasks[t.id])totalDone++;totalAll++;})});
+  document.getElementById('pilTaskCount').textContent=totalDone+'/'+totalAll+' tareas';
+
+  document.getElementById('pilaresWrap').innerHTML=PILARES.map(p=>{
+    const sc=S.weekly.length?(S.weekly[S.weekly.length-1].scores[p.id]||0):0;
+    const tareasDone=p.tasks.tareas.filter(t=>S.tasks[t.id]).length;
+    return `<div class="pilar${document.getElementById('pc-'+p.id)?.classList.contains('open')?' open':''}" id="pc-${p.id}">
+      <div class="pilar-head" onclick="togPilar('${p.id}')">
+        <div class="pilar-icon" style="background:${p.color}15;border:1px solid ${p.color}22">${p.icon}</div>
+        <div class="pilar-info">
+          <div class="pilar-name">${p.name}</div>
+          <div class="pilar-meta">${p.desc} · ${tareasDone}/${p.tasks.tareas.length} tareas</div>
+        </div>
+        <div class="pilar-score" style="color:${p.color}">${sc}<span>/10</span></div>
+        <div class="pilar-chevron">▶</div>
+      </div>
+      <div class="pilar-prog">
+        <div class="prog-bar"><div class="prog-fill" style="width:${sc*10}%;background:${p.color}"></div></div>
+      </div>
+      <div class="pilar-body">
+        <div class="tabs" id="tabs-${p.id}">
+          <button class="tab on" onclick="swTab('${p.id}','habitos',this)">Hábitos</button>
+          <button class="tab" onclick="swTab('${p.id}','tareas',this)">Tareas</button>
+          <button class="tab" onclick="swTab('${p.id}','objetivos',this)">Objetivos</button>
+        </div>
+        <div class="task-section" id="tbody-${p.id}">${renderTab(p,'habitos')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function togPilar(id){
+  const el=document.getElementById('pc-'+id);
+  el.classList.toggle('open');
+}
+function swTab(pid,tab,btn){
+  const p=PILARES.find(x=>x.id===pid);
+  document.getElementById('tbody-'+pid).innerHTML=renderTab(p,tab);
+  document.querySelectorAll('#tabs-'+pid+' .tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function renderTab(p,tab){
+  if(tab==='habitos')return p.tasks.habitos.map(h=>`
+    <div class="task${S.habits[today()]?.[h.id]?' done':''}" onclick="togH2('${h.id}')">
+      <div class="tchk">${S.habits[today()]?.[h.id]?'✓':''}</div>
+      <div class="task-info"><div class="task-name">${h.name}</div>
+        <div class="task-tags"><span class="ttag">${h.freq}</span></div>
+      </div>
+    </div>`).join('');
+  if(tab==='tareas')return p.tasks.tareas.map(t=>{
+    const pc=PH_COL[t.phase]||'var(--p3)';
+    return `<div class="task${S.tasks[t.id]?' done':''}" onclick="togT('${t.id}')">
+      <div class="tchk">${S.tasks[t.id]?'✓':''}</div>
+      <div class="task-info"><div class="task-name">${t.name}</div>
+        <div class="task-tags"><span class="tphase" style="background:${pc}15;color:${pc}">${t.phase}</span></div>
+      </div>
+    </div>`;}).join('');
+  if(tab==='objetivos')return p.objectives?p.objectives.map(o=>`
+    <div class="obj-item">
+      <div class="obj-row"><div class="obj-name">${o.label}</div><div class="obj-pct" style="color:${p.color}">${S.objs[o.id]||0}%</div></div>
+      <input type="range" min="0" max="100" step="5" value="${S.objs[o.id]||0}" class="obj-sl"
+        oninput="updObj('${o.id}',this.value,this,'${p.color}')"/>
+      <div class="obj-track"><div class="obj-fill" id="of-${o.id}" style="width:${S.objs[o.id]||0}%;background:${p.color}"></div></div>
+    </div>`).join(''):
+    p.tasks.objetivos.map(o=>`
+    <div class="obj-item">
+      <div class="obj-row"><div class="obj-name">${o.label}</div><div class="obj-pct" style="color:${p.color}">${S.objs[o.id]||0}%</div></div>
+      <input type="range" min="0" max="100" step="5" value="${S.objs[o.id]||0}" class="obj-sl"
+        oninput="updObj('${o.id}',this.value,this,'${p.color}')"/>
+      <div class="obj-track"><div class="obj-fill" id="of-${o.id}" style="width:${S.objs[o.id]||0}%;background:${p.color}"></div></div>
+    </div>`).join('');
+  return '';
+}
+function togH2(id){
+  if(!S.habits[today()])S.habits[today()]={};
+  S.habits[today()][id]=!S.habits[today()][id];
+  save();renderHabitGrid();updateUI();renderPilares();
+}
+function togT(id){S.tasks[id]=!S.tasks[id];save();renderPilares();}
+function updObj(id,val,el,col){
+  S.objs[id]=parseInt(val);save();
+  el.closest('.obj-item').querySelector('.obj-pct').textContent=val+'%';
+  const b=document.getElementById('of-'+id);if(b)b.style.width=val+'%';
+}
+
+// ══════════════════════════════════════════════
+// ── REVISIÓN SEMANAL
+// ══════════════════════════════════════════════
+function renderRS(){
+  const wn=weekNum();
+  document.getElementById('rsWN').textContent=wn;
+  const last=S.weekly.length?S.weekly[S.weekly.length-1].scores:{};
+  document.getElementById('rsSliders').innerHTML=PILARES.map(p=>`
+    <div class="sl-row">
+      <div class="sl-icon">${p.icon}</div>
+      <div class="sl-name">${p.name}</div>
+      <input type="range" min="0" max="10" step="1" value="${last[p.id]||5}" class="sl-inp"
+        id="rs_${p.id}" oninput="document.getElementById('rv_${p.id}').textContent=this.value"/>
+      <div class="sl-val" id="rv_${p.id}" style="color:${p.color}">${last[p.id]||5}</div>
+    </div>`).join('');
+  const prev=S.weekly.find(w=>w.week===wn);
+  if(prev){
+    if(prev.logro)document.getElementById('rsLogro').value=prev.logro;
+    if(prev.mejora)document.getElementById('rsMejora').value=prev.mejora;
+    if(prev.intencion)document.getElementById('rsInt').value=prev.intencion;
+    if(prev.energia){document.getElementById('rsE').value=prev.energia;document.getElementById('rsEV').textContent=prev.energia;}
+  }
+}
+function saveRS(){
+  const scores={};PILARES.forEach(p=>scores[p.id]=parseInt(document.getElementById('rs_'+p.id).value));
+  const e={week:weekNum(),date:today(),scores,
+    logro:document.getElementById('rsLogro').value,
+    mejora:document.getElementById('rsMejora').value,
+    intencion:document.getElementById('rsInt').value,
+    energia:parseInt(document.getElementById('rsE').value)};
+  const i=S.weekly.findIndex(w=>w.week===e.week);
+  if(i>=0)S.weekly[i]=e;else S.weekly.push(e);
+  save();updateUI();toast('✓ Semana '+e.week+' cerrada — Score actualizado');
+}
+
+// ══════════════════════════════════════════════
+// ── METAS
+// ══════════════════════════════════════════════
+function renderMetas(){
+  document.getElementById('metasWrap').innerHTML=METAS.map(m=>{
+    const prog=S.mProg[m.id]||0;
+    const st=S.mStat[m.id]||'pending';
+    const stl={pending:'⏳ Pendiente',active:'🔄 En curso',done:'✅ Lograda'}[st];
+    const pc=PH_COL[m.phase]||'var(--p3)';
+    return `<div class="meta">
+      <div>
+        <span class="meta-icon">${m.icon}</span>
+        <div class="meta-title">${m.title}</div>
+        <div class="meta-tags">
+          <span class="chip chip-p" style="border-color:${pc}30;background:${pc}10;color:${pc};font-size:.5rem;padding:.15rem .55rem">${m.phase}</span>
+          <span class="chip chip-p" style="font-size:.5rem;padding:.15rem .55rem">${m.cat}</span>
+        </div>
+        <input type="range" min="0" max="100" step="5" value="${prog}" style="width:100%;accent-color:var(--p);cursor:pointer;margin:.4rem 0 .2rem"
+          oninput="updMeta('${m.id}',this.value)"/>
+        <div class="prog-bar"><div class="prog-fill" id="mpf-${m.id}" style="width:${prog}%;background:${prog>=70?'var(--g)':prog>=35?'var(--a)':'var(--p3)'}"></div></div>
+      </div>
+      <div class="meta-right">
+        <div class="meta-pct" id="mpv-${m.id}" style="color:${prog>=70?'var(--g)':prog>=35?'var(--a)':'var(--p3)'}">${prog}%</div>
+        <button class="meta-sbtn s${st[0]}" onclick="cycleM('${m.id}')">${stl}</button>
+      </div>
+    </div>`;}).join('');
+}
+function updMeta(id,val){
+  S.mProg[id]=parseInt(val);save();
+  const v=document.getElementById('mpv-'+id);if(v){v.textContent=val+'%';v.style.color=val>=70?'var(--g)':val>=35?'var(--a)':'var(--p3)';}
+  const b=document.getElementById('mpf-'+id);if(b){b.style.width=val+'%';b.style.background=val>=70?'var(--g)':val>=35?'var(--a)':'var(--p3)';}
+}
+function cycleM(id){S.mStat[id]={pending:'active',active:'done',done:'pending'}[S.mStat[id]||'pending'];save();renderMetas();}
+
+// ══════════════════════════════════════════════
+// ── HISTORIAL
+// ══════════════════════════════════════════════
+function renderHist(){
+  const c=document.getElementById('histWrap');
+  if(!S.weekly.length){c.innerHTML='<div class="empty">Sin semanas cerradas todavía.<br/>Completa tu primera revisión semanal.</div>';return;}
+  c.innerHTML=[...S.weekly].reverse().map(w=>{
+    const avg=Object.values(w.scores).reduce((a,b)=>a+b,0)/PILARES.length;
+    const col=avg>=7?'var(--g)':avg>=5?'var(--a)':'var(--p3)';
+    return `<div class="hw">
+      <div class="hw-top">
+        <div><div class="hw-wk">Semana ${w.week} · ${curTheme()}</div><div class="hw-dt">${fmt(w.date)}</div></div>
+        <div class="hw-sc" style="color:${col}">${avg.toFixed(1)}</div>
+      </div>
+      <div class="hw-bars">${PILARES.map(p=>`
+        <div class="hwc">
+          <div class="hwbg"><div class="hwbf" style="height:${(w.scores[p.id]||0)*10}%;background:${p.color}"></div></div>
+          <div class="hwbl">${p.icon}</div>
+        </div>`).join('')}</div>
+      ${w.logro?`<div class="hw-note">🏆 ${w.logro}${w.mejora?'<br/>🔧 '+w.mejora:''}</div>`:''}
+    </div>`;}).join('');
+}
+
+// ══════════════════════════════════════════════
+// ── AI COACH
+// ══════════════════════════════════════════════
+function buildCtx(){
+  const sc=calcScore();const ws=S.weekly;const last=ws.length?ws[ws.length-1]:null;
+  const th=Object.values(S.habits[today()]||{}).filter(Boolean).length;
+  const md=METAS.filter(m=>(S.mStat[m.id]||'pending')==='done').length;
+  const ma=METAS.filter(m=>(S.mStat[m.id]||'pending')==='active').length;
+  return `AGS — Andrés García Soriano · Sistema Top 1% · 2026
+Fase: ${curPhase()} (${curTheme()}) · Semana ${weekNum()}/17
+Score: ${sc}/100 · Nivel: ${getLevel(sc)} · Racha: ${S.streak} días
+Hábitos hoy: ${th}/${ALL_HABITS.length} · Semanas cerradas: ${ws.length}/17
+Metas logradas: ${md}/9 · En curso: ${ma}/9
+${last?`Última semana S${last.week}: ${PILARES.map(p=>`${p.name}:${last.scores[p.id]||0}`).join(' | ')}
+Logro: ${last.logro||'—'} · Mejora: ${last.mejora||'—'} · Energía: ${last.energia||'—'}/10`:'Sin semanas cerradas'}
+Metas: ${METAS.map(m=>`${m.icon}${m.title}→${S.mProg[m.id]||0}%(${S.mStat[m.id]||'pending'})`).join(' | ')}`.trim();
+}
+async function askAI(type){
+  const el=document.getElementById('coachOut');
+  el.innerHTML='<span class="pulse"><span></span><span></span><span></span></span> Analizando...';
+  el.classList.add('loading');
+  const ctx=buildCtx();
+  const prompts={
+    weekly:ctx+'\n\nAnálisis honesto de la semana: (1) qué funciona, (2) punto crítico a atacar, (3) 3 acciones concretas para los próximos 7 días. Coach de élite, directo. Español. Máx 200 palabras.',
+    focus:ctx+'\n\n¿En qué pilar o meta enfocarse MÁS esta semana? Da 3 acciones priorizadas. Directo. Español. Máx 150 palabras.',
+    motive:ctx+'\n\nMensaje de motivación basado en sus datos REALES (SolarQ, $8K USD, coche, terapia). No genérico. Coach de élite. Español. Máx 150 palabras.',
+    custom:ctx+'\n\nPregunta: '+(document.getElementById('coachQ').value.trim()||'¿Cuál es mi situación y qué debo hacer?')+'\n\nResponde como coach de élite. Español. Máx 200 palabras.'
+  };
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'Eres AGS Coach de Andrés García Soriano. Coach de élite: directo, honesto, motivador, basado en datos reales. Nunca genérico. Español siempre.',messages:[{role:'user',content:prompts[type]}]})});
+    const d=await r.json();
+    const txt=d.content?.find(c=>c.type==='text')?.text||'Sin respuesta.';
+    el.innerHTML=txt.replace(/\n/g,'<br/>');el.classList.remove('loading');
+    document.getElementById('snapMsg').textContent=txt.substring(0,140)+'...';
+  }catch(e){el.innerHTML='⚠️ Error de conexión.';el.classList.remove('loading');}
+}
+function renderCoachSummary(){
+  const sc=calcScore();const el=document.getElementById('coachSummary');if(!el)return;
+  if(!S.weekly.length){el.innerHTML='<span style="color:var(--t3)">Cierra tu primera semana para ver tu resumen.</span>';return;}
+  const last=S.weekly[S.weekly.length-1];
+  const avg=Object.values(last.scores).reduce((a,b)=>a+b,0)/PILARES.length;
+  const best=PILARES.reduce((b,p)=>last.scores[p.id]>(last.scores[b.id]||0)?p:b,PILARES[0]);
+  const worst=PILARES.reduce((w,p)=>last.scores[p.id]<(last.scores[w.id]??10)?p:w,PILARES[0]);
+  el.innerHTML=`<strong>Semana ${last.week}</strong> · Promedio <span style="color:var(--p2)">${avg.toFixed(1)}/10</span><br/><br/>
+🏆 Mejor: <span style="color:var(--g)">${best.icon} ${best.name} (${last.scores[best.id]||0}/10)</span><br/>
+⚠️ Reforzar: <span style="color:var(--a)">${worst.icon} ${worst.name} (${last.scores[worst.id]||0}/10)</span><br/><br/>
+Racha: <span style="color:var(--a)">${S.streak} días</span> · Score: <span style="color:var(--p2)">${sc}/100</span> · ${getLevel(sc)}`;
+}
+
+// ══════════════════════════════════════════════
+// ── INIT
+// ══════════════════════════════════════════════
+(function(){
+  calcStreak();
+  updateUI();
+  renderHeatmap();
+  // show install banner
+  if(!localStorage.getItem('ags_ib')){
+    const isStandalone=window.navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;
+    if(!isStandalone) document.getElementById('installBanner').style.display='flex';
+  }
+})();
+</script>
+</body>
+</html>
